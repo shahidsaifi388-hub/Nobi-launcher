@@ -6,7 +6,7 @@ An almost empty Android home screen: your wallpaper and a live geometric clock.
 | Gesture (default) | Action |
 |---|---|
 | Swipe down / double tap | Search apps |
-| Swipe up | All apps |
+| Swipe up or draw a circle | All apps |
 | Long press | Clock Studio |
 | Two-finger tap | Off |
 | Hold 3 seconds | Nobi settings (always works, cannot be changed) |

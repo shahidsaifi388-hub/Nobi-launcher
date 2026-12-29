@@ -1,6 +1,8 @@
 package com.nobi.launcher.gestures
 
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
 import kotlin.math.hypot
 
 enum class Gesture(val label: String) {
@@ -9,6 +11,7 @@ enum class Gesture(val label: String) {
     DOUBLE_TAP("Double tap"),
     LONG_PRESS("Long press"),
     TWO_FINGER_TAP("Two-finger tap"),
+    CIRCLE("Draw a circle"),
 }
 
 enum class GestureAction(val label: String) {
@@ -37,7 +40,7 @@ data class GestureSettings(
     fun with(g: Gesture, b: Binding) = copy(bindings = bindings + (g to b))
 
     /** Minimum swipe distance in dp: higher sensitivity means a shorter swipe. */
-    fun swipeDistanceDp(): Float = 140f - 100f * sensitivity.coerceIn(0f, 1f)
+    fun swipeDistanceDp(): Float = 100f - 70f * sensitivity.coerceIn(0f, 1f)
 
     fun warnings(): List<String> {
         val out = mutableListOf<String>()
@@ -57,6 +60,7 @@ data class GestureSettings(
             Gesture.SWIPE_DOWN to Binding(GestureAction.SEARCH),
             Gesture.SWIPE_UP to Binding(GestureAction.LIBRARY),
             Gesture.DOUBLE_TAP to Binding(GestureAction.SEARCH),
+            Gesture.CIRCLE to Binding(GestureAction.LIBRARY),
             Gesture.LONG_PRESS to Binding(GestureAction.CLOCK_STUDIO),
             Gesture.TWO_FINGER_TAP to Binding(GestureAction.NONE, enabled = false),
         )
@@ -71,13 +75,32 @@ object GestureClassifier {
         data object Nothing : Result
     }
 
+    /** A roughly round loop, drawn in either direction, at least [minSize] across. */
+    fun isCircle(points: List<Pt>, minSize: Float): Boolean {
+        if (points.size < 8) return false
+        val width = points.maxOf { it.x } - points.minOf { it.x }
+        val height = points.maxOf { it.y } - points.minOf { it.y }
+        if (width < minSize || height < minSize) return false
+        if (width > height * 2.2f || height > width * 2.2f) return false
+        val cx = (points.maxOf { it.x } + points.minOf { it.x }) / 2
+        val cy = (points.maxOf { it.y } + points.minOf { it.y }) / 2
+        // Add up how far the finger went around the centre.
+        val turned = points.zipWithNext { a, b ->
+            var d = atan2(b.y - cy, b.x - cx) - atan2(a.y - cy, a.x - cx)
+            if (d > PI) d -= (2 * PI).toFloat()
+            if (d < -PI) d += (2 * PI).toFloat()
+            d
+        }.sum()
+        return abs(turned) >= 1.6 * PI
+    }
+
     fun classify(
         dx: Float, dy: Float, maxTravel: Float, durationMs: Long, pointers: Int,
         swipeDistance: Float, slop: Float,
     ): Result = when {
         pointers == 2 -> if (maxTravel <= slop * 2 && durationMs < 350) Result.Found(Gesture.TWO_FINGER_TAP) else Result.Nothing
         pointers > 2 -> Result.Nothing
-        abs(dy) >= swipeDistance && abs(dy) > abs(dx) * 1.5f ->
+        abs(dy) >= swipeDistance && abs(dy) > abs(dx) * 1.2f ->
             Result.Found(if (dy > 0) Gesture.SWIPE_DOWN else Gesture.SWIPE_UP)
         maxTravel <= slop && hypot(dx, dy) <= slop && durationMs < 300 -> Result.Tap
         else -> Result.Nothing

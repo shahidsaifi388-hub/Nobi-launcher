@@ -59,6 +59,20 @@ class SmokeTest {
         waitForText("No app matches \"zzzznothing\".")
     }
 
+    @Test fun drawingACircleOpensAllApps() {
+        waitFor("home")
+        rule.onNodeWithTag("home").performTouchInput {
+            val r = width * 0.25f
+            fun at(i: Int) = center + androidx.compose.ui.geometry.Offset(
+                r * kotlin.math.cos(i / 24f * 6.283f), r * kotlin.math.sin(i / 24f * 6.283f),
+            )
+            down(at(0))
+            for (i in 1..24) moveTo(at(i))
+            up()
+        }
+        waitForText("All apps")
+    }
+
     @Test fun isOfferedAsHomeAndListsApps() {
         val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
         assertTrue(context.packageManager.queryIntentActivities(home, 0).any { it.activityInfo.packageName == context.packageName })

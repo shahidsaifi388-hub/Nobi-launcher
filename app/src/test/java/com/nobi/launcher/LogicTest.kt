@@ -75,6 +75,18 @@ class LogicTest {
         assertEquals(GestureClassifier.Result.Nothing, c(150f, 20f, 150f, 200, 1))
     }
 
+    @Test fun circleOpensLibraryButSwipeDoesNot() {
+        val circle = (0..30).map {
+            val a = it / 30.0 * 2 * Math.PI
+            Pt(200 + 100 * Math.cos(a).toFloat(), 200 + 100 * Math.sin(a).toFloat())
+        }
+        assertTrue(GestureClassifier.isCircle(circle, 50f))
+        assertTrue(GestureClassifier.isCircle(circle.reversed(), 50f))
+        assertFalse(GestureClassifier.isCircle(circle.take(15), 50f))
+        assertFalse(GestureClassifier.isCircle((0..20).map { Pt(100f, 500f - it * 20) }, 50f))
+        assertEquals(GestureAction.LIBRARY, GestureSettings().actionFor(Gesture.CIRCLE))
+    }
+
     private val apps = listOf(AppEntry("Camera", "c", "c"), AppEntry("WhatsCal", "w", "w"), AppEntry("calendar", "k", "k"))
 
     @Test fun searchIgnoresCaseAndRanksPrefix() {

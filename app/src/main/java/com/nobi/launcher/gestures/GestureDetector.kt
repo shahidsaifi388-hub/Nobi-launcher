@@ -33,6 +33,7 @@ fun Modifier.launcherGestures(
             val down = awaitFirstDown()
             val slop = viewConfiguration.touchSlop
             var last = down.position
+            val path = mutableListOf(Pt(down.position.x, down.position.y))
             var travel = 0f
             var pointers = 1
             var endTime = down.uptimeMillis
@@ -55,6 +56,7 @@ fun Modifier.launcherGestures(
                 pointers = max(pointers, event.changes.count { it.pressed })
                 event.changes.firstOrNull { it.id == down.id }?.let {
                     last = it.position
+                    path.add(Pt(it.position.x, it.position.y))
                     travel = max(travel, (it.position - down.position).getDistance())
                     endTime = it.uptimeMillis
                     elapsed = max(elapsed, endTime - down.uptimeMillis)
@@ -64,6 +66,10 @@ fun Modifier.launcherGestures(
             if (cancelled || held == 2) return@awaitEachGesture
             if (held == 1) {
                 gesture(Gesture.LONG_PRESS)
+                return@awaitEachGesture
+            }
+            if (pointers == 1 && GestureClassifier.isCircle(path, 56.dp.toPx())) {
+                gesture(Gesture.CIRCLE)
                 return@awaitEachGesture
             }
             val d = last - down.position
