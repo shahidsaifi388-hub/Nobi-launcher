@@ -1,4 +1,4 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-rootProject.name = "JaaduLauncher"
-include ':app'
+rootProject.name = "NobiLauncher"
+include(":app")
