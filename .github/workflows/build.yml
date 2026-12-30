@@ -44,7 +44,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
-          script: ./gradlew connectedDebugAndroidTest
+          script: ./scripts/emulator-test.sh
       - name: Show errors
         if: failure()
         run: |

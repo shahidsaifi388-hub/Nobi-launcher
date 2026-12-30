@@ -20,6 +20,8 @@ import com.nobi.launcher.gestures.GestureAction
 import com.nobi.launcher.gestures.GestureStudio
 import com.nobi.launcher.gestures.Pt
 import com.nobi.launcher.gestures.Shapes
+import com.nobi.launcher.gallery.GalleryActivity
+import com.nobi.launcher.phone.PhoneActivity
 import com.nobi.launcher.ui.theme.NobiTheme
 import com.nobi.launcher.wallpaper.WallpaperScreen
 
@@ -107,6 +109,8 @@ class MainActivity : ComponentActivity() {
             GestureAction.ANDROID_SETTINGS -> open(this, Settings.ACTION_SETTINGS)
             GestureAction.FAVORITES -> model.go(Screen.FAVORITES)
             GestureAction.DRAW -> model.go(Screen.DRAW)
+            GestureAction.GALLERY -> startActivity(Intent(this, GalleryActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            GestureAction.PHONE -> startActivity(Intent(this, PhoneActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             GestureAction.NONE -> Unit
         }
     }
@@ -130,7 +134,7 @@ class MainActivity : ComponentActivity() {
 
     private fun launch(app: AppEntry) {
         // Opening ourselves from the library means "show settings".
-        if (app.packageName == packageName) {
+        if (app.activity == MainActivity::class.java.name) {
             model.go(Screen.SETTINGS)
         } else if (model.apps.launch(app)) {
             model.go(Screen.HOME)

@@ -23,6 +23,8 @@ enum class GestureAction(val label: String) {
     ANDROID_SETTINGS("Open Android Settings"),
     FAVORITES("Show favorites"),
     DRAW("Draw a shape to open an app"),
+    GALLERY("Open Nobi Gallery"),
+    PHONE("Open Nobi Phone"),
     NONE("No action"),
 }
 

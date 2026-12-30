@@ -25,6 +25,8 @@ import com.nobi.launcher.apps.AppEntry
 import com.nobi.launcher.apps.ShapeLink
 import com.nobi.launcher.gestures.DrawPad
 import com.nobi.launcher.gestures.Shapes
+import com.nobi.launcher.gallery.GalleryActivity
+import com.nobi.launcher.phone.PhoneActivity
 import com.nobi.launcher.ui.components.Page
 
 fun open(context: Context, action: String) {
@@ -48,6 +50,12 @@ fun SettingsScreen(go: (Screen) -> Unit) {
             "App library" to Screen.LIBRARY,
         ).forEach { (label, screen) ->
             OutlinedButton({ go(screen) }, Modifier.fillMaxWidth()) { Text(label) }
+        }
+        listOf("Nobi Gallery" to GalleryActivity::class.java, "Nobi Phone" to PhoneActivity::class.java).forEach { (label, target) ->
+            OutlinedButton(
+                { context.startActivity(Intent(context, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) },
+                Modifier.fillMaxWidth(),
+            ) { Text(label) }
         }
         OutlinedButton({ open(context, Settings.ACTION_HOME_SETTINGS) }, Modifier.fillMaxWidth()) {
             Text("Set or change default launcher")

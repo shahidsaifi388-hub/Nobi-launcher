@@ -5,6 +5,8 @@ import com.nobi.launcher.apps.ShapeLink
 import com.nobi.launcher.clock.TimeCode
 import com.nobi.launcher.data.*
 import com.nobi.launcher.gestures.*
+import com.nobi.launcher.phone.Contact
+import com.nobi.launcher.phone.T9
 import com.nobi.launcher.search.AppSearch
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -85,6 +87,16 @@ class LogicTest {
         assertFalse(GestureClassifier.isCircle(circle.take(15), 50f))
         assertFalse(GestureClassifier.isCircle((0..20).map { Pt(100f, 500f - it * 20) }, 50f))
         assertEquals(GestureAction.LIBRARY, GestureSettings().actionFor(Gesture.CIRCLE))
+    }
+
+    @Test fun dialpadFindsNamesAndNumbers() {
+        val list = listOf(Contact(1, "a", "Rahul Sharma", "+91 98765 43210", false), Contact(2, "b", "Mom", "12345", true))
+        assertEquals("Rahul Sharma", T9.matches(list, "7427").single().name) // SHAR
+        assertEquals("Mom", T9.matches(list, "666").single().name)
+        assertEquals("Rahul Sharma", T9.matches(list, "98765").single().name)
+        assertTrue(T9.matches(list, "").isEmpty())
+        assertEquals("01:05", T9.duration(65))
+        assertEquals("1:00:00", T9.duration(3600))
     }
 
     private val apps = listOf(AppEntry("Camera", "c", "c"), AppEntry("WhatsCal", "w", "w"), AppEntry("calendar", "k", "k"))

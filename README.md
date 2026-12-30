@@ -13,6 +13,13 @@ An almost empty Android home screen: your wallpaper and a live geometric clock.
 
 "Nobi Launcher" in the app list also opens its settings.
 
+## Gallery and Phone (2.0)
+**Nobi Gallery:** photos by date, albums, videos, favorites, search, multi-select share/delete, zoom, slideshow, info, set as Nobi wallpaper, and an editor (rotate, filters, brightness, square crop) that saves a copy.
+
+**Nobi Phone:** keypad with name search, recents, contacts, SIM choice, and its own call screen (answer, decline, mute, speaker, Bluetooth, hold, swap, tones). The call screen is used only after you make Nobi the default phone app; switch back any time in Settings → Apps → Default apps → Phone app.
+
+Not included: conference merge, video calls, blocking, recording, SMS, and no trash bin (delete is permanent).
+
 ## Code map (`app/src/main/java/com/nobi/launcher`)
 `launcher/` activity, view model, home and settings · `clock/` time formatting and live clock ·
 `clock/render/` glyphs and Canvas renderer · `clock/settings/` Clock Studio · `wallpaper/` picker and drawing ·
